@@ -1,24 +1,31 @@
-# Spec: The Regret Wall Database Keep-Alive
+# Spec: Supabase Database Keep-Alive
 
 ## Objective
 
-Menjaga database Supabase Free milik project `the-regret-wall` tetap menerima
-aktivitas database pengguna melalui satu query PostgreSQL ringan per hari dari
-GitHub Actions. Repository ini publik, tetapi seluruh connection string tetap
-disimpan sebagai GitHub Actions repository secret.
+Menyediakan repository GitHub Actions reusable yang menjaga satu Supabase Free
+project tetap menerima aktivitas database berkala. Pengguna memilih project
+melalui satu GitHub Secret tanpa mengubah source code.
 
-Versi awal hanya mendukung satu database. Dukungan multi-database ditunda sampai
-implementasi tunggal terbukti stabil.
+Repository dirancang aman untuk dipublikasikan. Tidak ada connection string,
+password, project reference, atau credential pengguna yang disimpan di Git.
+
+## Scope
+
+- Mendukung satu Supabase project per repository.
+- Menjalankan satu query PostgreSQL read-only pada setiap eksekusi.
+- Mendukung schedule harian dan trigger manual.
+- Menyediakan CI, test, dan dokumentasi onboarding untuk pengguna lain.
+- Dukungan banyak project dalam satu repository berada di luar scope versi ini.
 
 ## Tech Stack
 
-- GitHub Actions untuk jadwal harian dan eksekusi manual.
+- GitHub Actions untuk schedule, eksekusi manual, dan CI.
 - Bun 1.4.0 sebagai runtime, package manager, dan test runner.
-- `Bun.SQL`, driver PostgreSQL bawaan Bun; tidak ada dependency npm.
+- `Bun.SQL` sebagai driver PostgreSQL bawaan tanpa dependency npm.
 
 ## Commands
 
-- Install: `bun install --frozen-lockfile`
+- Install verification: `bun install --frozen-lockfile`
 - Test: `bun test`
 - Run: `bun run start`
 
@@ -26,86 +33,93 @@ implementasi tunggal terbukti stabil.
 
 ```text
 .github/workflows/ci.yml          # Test pada push dan pull request
-.github/workflows/keep-alive.yml  # Jadwal harian dan trigger manual
-src/config.ts                     # Validasi connection string tanpa koneksi
-src/keep-alive.ts                 # Menjalankan SELECT 1 dan menutup koneksi
+.github/workflows/keep-alive.yml  # Schedule harian dan trigger manual
+src/config.ts                     # Validasi connection string tanpa I/O
+src/keep-alive.ts                 # Query read-only dan lifecycle koneksi
 test/config.test.ts               # Test validasi konfigurasi
-test/keep-alive.test.ts           # Test alur query dengan fake database client
-test/workflows.test.ts            # Test kontrak dan syntax workflow YAML
-tasks/plan.md                     # Rencana implementasi
-tasks/todo.md                     # Checklist pekerjaan
-README.md                         # Setup dan operasi
-SPEC.md                           # Spesifikasi ini
+test/keep-alive.test.ts           # Test query orchestration dan cleanup
+test/workflows.test.ts            # Test kontrak workflow YAML
+README.md                         # Panduan lengkap untuk pengguna
+SPEC.md                           # Kontrak teknis project
 ```
+
+Folder `tasks/` hanya untuk perencanaan lokal dan tidak di-track oleh Git.
 
 ## Configuration Contract
 
-Satu GitHub Actions repository secret bernama `SUPABASE_DATABASE_URL` berisi
-connection string PostgreSQL yang sudah dirotasi. Credential tidak boleh muncul
-di source, contoh konfigurasi, test fixture, log, maupun commit history.
+Repository menggunakan satu GitHub Actions repository secret:
+`SUPABASE_DATABASE_URL`.
 
-Untuk GitHub-hosted runner, gunakan connection string Supavisor dari tombol
-**Connect** di Supabase Dashboard. Transaction pooler pada port `6543` cocok untuk
-job singkat; direct host `db.<project-ref>.supabase.co:5432` bergantung pada IPv6
-dan dapat gagal pada environment tanpa IPv6.
+Nilainya adalah PostgreSQL connection string untuk project pengguna. Supavisor
+Transaction pooler port `6543` direkomendasikan untuk GitHub-hosted runner
+karena merupakan workload singkat dan tidak bergantung pada konektivitas IPv6.
 
-## Code Style
+Validator menerima:
 
-TypeScript ESM, fungsi kecil, dependency injection di boundary database, dan
-pesan error generik yang tidak menyertakan connection string.
+- protocol `postgres://` atau `postgresql://`;
+- host direct `db.<project-ref>.supabase.co`;
+- host Supavisor `*.pooler.supabase.com`;
+- port kosong, `5432`, atau `6543`;
+- username, password, dan database path yang tidak kosong.
 
-```ts
-const result = await runKeepAlive(databaseClient);
-console.log(`Database keep-alive succeeded at ${result.checkedAt}`);
-```
+Validator menolak host non-Supabase, query parameter, dan fragment.
 
-Semua commit menggunakan Conventional Commits berbahasa Inggris, misalnya
-`test: define database URL validation` dan `feat: add scheduled database ping`.
+## Runtime Behavior
+
+1. Baca dan validasi `SUPABASE_DATABASE_URL`.
+2. Buat satu Bun SQL client dengan TLS, pool maksimum satu koneksi, dan timeout.
+3. Jalankan `SELECT 1 AS alive`.
+4. Tutup koneksi pada kondisi sukses maupun gagal.
+5. Tampilkan timestamp sukses atau error generik yang tidak memuat credential.
 
 ## Testing Strategy
 
-- Gunakan `bun:test`; tidak ada koneksi ke Supabase asli selama unit test.
-- Test protocol, credential, hostname Supabase, database name, masking error,
-  eksekusi satu query, dan penutupan client pada kondisi sukses maupun gagal.
-- Mock hanya boundary SQL client.
-- `workflow_dispatch` menjadi verification path integrasi setelah secret dipasang.
+- Gunakan `bun:test`; unit test tidak mengakses Supabase asli.
+- Test validasi protocol, host, credential, database path, port, dan TLS override.
+- Test satu ping, cleanup koneksi, dan sanitasi error.
+- Parse workflow dengan `Bun.YAML` dan periksa schedule, permission, secret, serta
+  full commit SHA untuk external actions.
+- Integrasi riil dilakukan pengguna melalui `workflow_dispatch` setelah secret
+  dipasang.
 
 ## Security / Threat Model
 
 - Trust boundary: GitHub Secret, connection string, dan response PostgreSQL.
-- Asset utama: password database dan data Supabase.
-- Mitigasi: secret GitHub, TLS wajib, hanya host `*.supabase.co`, satu koneksi,
-  timeout pendek, query konstan `SELECT 1`, error disanitasi, dan permission
-  `GITHUB_TOKEN` minimum (`contents: read`).
-- Tidak ada nilai secret atau URL asli yang dicatat ke log.
-- Password yang pernah dibagikan harus dirotasi sebelum workflow dijalankan.
+- Asset utama: password database dan data Supabase pengguna.
+- Gunakan GitHub Secrets; jangan mencetak atau commit connection string.
+- Batasi host ke infrastruktur Supabase dan paksa TLS.
+- Gunakan query konstan tanpa interpolasi input.
+- Batasi koneksi, timeout job, dan permission `GITHUB_TOKEN` ke `contents: read`.
+- Pin external GitHub Actions ke full commit SHA.
+- Sanitasi seluruh error yang dapat berasal dari driver atau database.
 
 ## Boundaries
 
-- Always: test sebelum commit fitur, TLS, sanitasi error, pin versi runtime/action,
-  dokumentasi setup, dan Conventional Commits berbahasa Inggris.
-- Ask first: dukungan banyak database, endpoint non-Supabase, mutasi data,
-  pembuatan role database baru, atau mekanisme self-commit.
-- Never: commit credential asli, mencetak connection string, atau menggunakan
-  password yang sudah terekspos.
+- Always: validasi konfigurasi, TLS, cleanup koneksi, test sebelum commit,
+  dokumentasi pengguna, dan Conventional Commits berbahasa Inggris.
+- Ask first: dukungan banyak project, host non-Supabase, query yang dapat
+  dikonfigurasi, mutasi database, atau mekanisme self-commit.
+- Never: commit credential, mencetak connection string, menonaktifkan test gagal,
+  atau menggunakan query dari input pengguna.
 
 ## Success Criteria
 
-- Workflow berjalan sekali sehari pada menit non-bulat dan dapat dipicu manual.
-- Workflow menjalankan tepat satu `SELECT 1` terhadap database yang dikonfigurasi.
-- Secret kosong atau connection string invalid gagal sebelum koneksi dibuat.
-- Koneksi selalu ditutup pada hasil sukses maupun gagal.
-- Error yang terlihat di log tidak memuat username, password, atau connection URL.
+- Pengguna baru dapat melakukan setup hanya dengan mengikuti README.
+- Project Supabase dipilih sepenuhnya melalui GitHub Secret.
+- Workflow berjalan harian pada menit non-bulat dan dapat dipicu manual.
+- Setiap run menjalankan tepat satu `SELECT 1`.
+- Koneksi selalu ditutup dan error tidak membocorkan credential.
+- Configuration dan workflow contract dilindungi oleh automated tests.
 - Seluruh test lulus dengan `bun test`.
-- README menjelaskan rotasi password, Supavisor, GitHub Secret, jadwal UTC,
-  eksekusi manual, dan auto-disable repository publik setelah 60 hari pasif.
+- Tidak ada konten project-specific pada source, workflow, spec, atau README.
 
-## Known Limitation
+## Known Limitations
 
-GitHub dapat menonaktifkan scheduled workflow di repository publik setelah 60
-hari tanpa aktivitas repository. Versi awal tidak membuat commit otomatis hanya
-untuk mengakali batas ini; pemilik perlu membuat aktivitas repository atau
-mengaktifkan ulang workflow secara manual.
+- Satu repository hanya mengelola satu Supabase project.
+- Keep-alive menghasilkan aktivitas tetapi tidak menjamin project tidak dipause.
+- GitHub dapat menonaktifkan schedule repository public setelah 60 hari tanpa
+  aktivitas repository.
+- Project yang sudah paused harus di-resume melalui Supabase Dashboard.
 
 ## Official References
 
@@ -115,8 +129,6 @@ mengaktifkan ulang workflow secara manual.
   https://supabase.com/docs/guides/database/connecting-to-postgres
 - Bun SQL:
   https://bun.sh/docs/runtime/sql
-- Bun in GitHub Actions:
-  https://github.com/oven-sh/setup-bun
 - GitHub Actions scheduled events:
   https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
 - GitHub workflow auto-disable:

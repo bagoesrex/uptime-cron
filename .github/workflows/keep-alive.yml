@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   ping:
-    name: Ping the-regret-wall database
+    name: Ping configured Supabase database
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

@@ -25,11 +25,13 @@ implementasi tunggal terbukti stabil.
 ## Project Structure
 
 ```text
+.github/workflows/ci.yml          # Test pada push dan pull request
 .github/workflows/keep-alive.yml  # Jadwal harian dan trigger manual
 src/config.ts                     # Validasi connection string tanpa koneksi
 src/keep-alive.ts                 # Menjalankan SELECT 1 dan menutup koneksi
 test/config.test.ts               # Test validasi konfigurasi
 test/keep-alive.test.ts           # Test alur query dengan fake database client
+test/workflows.test.ts            # Test kontrak dan syntax workflow YAML
 tasks/plan.md                     # Rencana implementasi
 tasks/todo.md                     # Checklist pekerjaan
 README.md                         # Setup dan operasi

@@ -19,38 +19,38 @@ runs a single read-only health query, and is invoked daily by GitHub Actions.
 
 ### Phase 1: Foundation
 
-- [ ] Update the approved specification for one database and Bun.
-- [ ] Initialize Git on `main` and create an English Conventional Commit.
-- [ ] Add the Bun project manifest and failing configuration tests.
+- [x] Update the approved specification for one database and Bun.
+- [x] Initialize Git on `main` and create an English Conventional Commit.
+- [x] Add the Bun project manifest and failing configuration tests.
 
 ### Checkpoint: Foundation
 
-- [ ] The test suite fails for missing implementation, for the expected reason.
-- [ ] No real credential exists in tracked files.
+- [x] The test suite fails for missing implementation, for the expected reason.
+- [x] No real credential exists in tracked files.
 
 ### Phase 2: Core Feature
 
-- [ ] Implement strict Supabase PostgreSQL URL validation.
-- [ ] Add failing keep-alive behavior tests.
-- [ ] Implement the `SELECT 1` query and guaranteed connection cleanup.
-- [ ] Add the scheduled/manual GitHub Actions workflow.
+- [x] Implement strict Supabase PostgreSQL URL validation.
+- [x] Add failing keep-alive behavior tests.
+- [x] Implement the `SELECT 1` query and guaranteed connection cleanup.
+- [x] Add the scheduled/manual GitHub Actions workflow.
 
 ### Checkpoint: Core Feature
 
-- [ ] `bun test` passes.
-- [ ] The workflow references only a GitHub Secret.
-- [ ] Errors cannot reveal the connection string.
+- [x] `bun test` passes.
+- [x] The workflow references only a GitHub Secret.
+- [x] Errors cannot reveal the connection string.
 
 ### Phase 3: Documentation and Review
 
-- [ ] Document password rotation, Supavisor setup, secret setup, and operation.
-- [ ] Review the complete diff for correctness, security, and scope.
-- [ ] Commit each completed increment with English Conventional Commits.
+- [x] Document password rotation, Supavisor setup, secret setup, and operation.
+- [x] Review the complete diff for correctness, security, and scope.
+- [x] Commit each completed increment with English Conventional Commits.
 
 ### Checkpoint: Complete
 
-- [ ] All success criteria in `SPEC.md` are satisfied.
-- [ ] The working tree is clean.
+- [x] All success criteria in `SPEC.md` are satisfied.
+- [x] The working tree is clean.
 
 ## Risks and Mitigations
 

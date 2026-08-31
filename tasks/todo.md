@@ -16,7 +16,7 @@
   - Verify: `bun test`.
   - Files: `src/keep-alive.ts`, `test/keep-alive.test.ts`
 
-- [ ] Task 4: Add scheduled execution and operator documentation
+- [x] Task 4: Add scheduled execution and operator documentation
   - Acceptance: Daily/manual workflow uses only the GitHub Secret; setup and
     public-repository limitations are documented.
   - Verify: Inspect workflow, run `bun test`, and run a secret scan over the diff.

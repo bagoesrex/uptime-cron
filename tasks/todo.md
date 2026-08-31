@@ -6,12 +6,12 @@
   - Verify: Review `SPEC.md` and `tasks/plan.md`.
   - Files: `SPEC.md`, `tasks/plan.md`, `tasks/todo.md`
 
-- [ ] Task 2: Bootstrap the Bun project through a failing configuration test
+- [x] Task 2: Bootstrap the Bun project through a failing configuration test
   - Acceptance: Invalid or unsafe database URLs are rejected without I/O.
   - Verify: `bun test` fails before implementation and passes after it.
   - Files: `package.json`, `test/config.test.ts`, `src/config.ts`
 
-- [ ] Task 3: Implement and test one database keep-alive query
+- [x] Task 3: Implement and test one database keep-alive query
   - Acceptance: Exactly one read-only query runs and the client always closes.
   - Verify: `bun test`.
   - Files: `src/keep-alive.ts`, `test/keep-alive.test.ts`

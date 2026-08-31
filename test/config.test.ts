@@ -22,6 +22,10 @@ describe("getDatabaseUrl", () => {
     ["a URL without credentials", "postgresql://db.exampleproject.supabase.co/postgres"],
     ["a non-Supabase hostname", "postgresql://user:password@example.com/postgres"],
     ["a URL without a database", "postgresql://user:password@db.exampleproject.supabase.co"],
+    [
+      "a URL that attempts to override TLS",
+      "postgresql://user:password@db.exampleproject.supabase.co/postgres?sslmode=disable",
+    ],
   ])("rejects %s", (_caseName, value) => {
     expect(() => getDatabaseUrl(value)).toThrow("Invalid database configuration");
   });

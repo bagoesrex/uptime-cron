@@ -30,6 +30,7 @@ export function getDatabaseUrl(value: string | undefined): string {
       !hasDatabase ||
       !usesSupportedPort ||
       !isSupabaseHostname(parsed.hostname) ||
+      parsed.search ||
       parsed.hash
     ) {
       throw new Error(INVALID_CONFIGURATION_MESSAGE);

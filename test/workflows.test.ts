@@ -26,12 +26,12 @@ async function readWorkflow(path: string): Promise<Workflow> {
 }
 
 describe("GitHub Actions workflows", () => {
-  test("runs the keep-alive daily and manually with minimal permissions", async () => {
+  test("runs the keep-alive every three days and manually with minimal permissions", async () => {
     const workflow = await readWorkflow(".github/workflows/keep-alive.yml");
     const pingJob = workflow.jobs?.ping;
     const keepAliveStep = pingJob?.steps?.at(-1);
 
-    expect(workflow.on?.schedule).toEqual([{ cron: "37 2 * * *" }]);
+    expect(workflow.on?.schedule).toEqual([{ cron: "37 2 */3 * *" }]);
     expect(workflow.on).toHaveProperty("workflow_dispatch");
     expect(workflow.permissions).toEqual({ contents: "read" });
     expect(pingJob?.['timeout-minutes']).toBe(5);

@@ -6,7 +6,7 @@ database Supabase Free. Workflow membuka satu koneksi TLS, menjalankan
 
 ## Cara kerja
 
-- GitHub Actions menjalankan workflow setiap hari pada `02:37 UTC`
+- GitHub Actions menjalankan workflow tiga hari sekali pada `02:37 UTC`
   (`09:37 WIB`).
 - Connection string dibaca dari GitHub Secret, bukan dari source code.
 - URL diperiksa agar hanya mengarah ke host PostgreSQL milik Supabase.
@@ -86,11 +86,14 @@ Jadwal berada di [`.github/workflows/keep-alive.yml`](.github/workflows/keep-ali
 ```yaml
 on:
   schedule:
-    - cron: "37 2 * * *"
+    - cron: "37 2 */3 * *"
 ```
 
-Cron GitHub Actions menggunakan UTC. Menit 37 dipilih untuk mengurangi risiko
-antrean pada awal jam. Anda dapat mengubah cron tanpa mengubah kode Bun.
+Cron GitHub Actions menggunakan UTC. Jadwal tersebut berjalan pada tanggal
+1, 4, 7, dan seterusnya setiap bulan. Saat pergantian bulan, interval dapat
+lebih pendek dari tiga hari, tetapi tidak lebih panjang. Menit 37 dipilih untuk
+mengurangi risiko antrean pada awal jam. Anda dapat mengubah cron tanpa
+mengubah kode Bun.
 
 ## Commands
 

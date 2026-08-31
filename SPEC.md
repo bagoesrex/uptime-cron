@@ -13,7 +13,7 @@ password, project reference, atau credential pengguna yang disimpan di Git.
 
 - Mendukung satu Supabase project per repository.
 - Menjalankan satu query PostgreSQL read-only pada setiap eksekusi.
-- Mendukung schedule harian dan trigger manual.
+- Mendukung schedule tiga hari sekali dan trigger manual.
 - Menyediakan CI, test, dan dokumentasi onboarding untuk pengguna lain.
 - Dukungan banyak project dalam satu repository berada di luar scope versi ini.
 
@@ -33,7 +33,7 @@ password, project reference, atau credential pengguna yang disimpan di Git.
 
 ```text
 .github/workflows/ci.yml          # Test pada push dan pull request
-.github/workflows/keep-alive.yml  # Schedule harian dan trigger manual
+.github/workflows/keep-alive.yml  # Schedule tiga hari sekali dan trigger manual
 src/config.ts                     # Validasi connection string tanpa I/O
 src/keep-alive.ts                 # Query read-only dan lifecycle koneksi
 test/config.test.ts               # Test validasi konfigurasi
@@ -106,7 +106,7 @@ Validator menolak host non-Supabase, query parameter, dan fragment.
 
 - Pengguna baru dapat melakukan setup hanya dengan mengikuti README.
 - Project Supabase dipilih sepenuhnya melalui GitHub Secret.
-- Workflow berjalan harian pada menit non-bulat dan dapat dipicu manual.
+- Workflow berjalan tiga hari sekali pada menit non-bulat dan dapat dipicu manual.
 - Setiap run menjalankan tepat satu `SELECT 1`.
 - Koneksi selalu ditutup dan error tidak membocorkan credential.
 - Configuration dan workflow contract dilindungi oleh automated tests.
